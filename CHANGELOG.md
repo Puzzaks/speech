@@ -1,5 +1,9 @@
 # Changelog
 
+## Update 1.0.4 `BUGFIX`
+#### Fixes
+- Upgraded `com.microsoft.onnxruntime:onnxruntime-android` to `1.22.0` so `libonnxruntime4j_jni.so` (alongside all other native `.so` binaries) is 16 KB ELF page-aligned for Google Play 16 KB memory page size compliance.
+
 ## Update 1.0.3 `BUGFIX`
 #### Fixes
 - Prioritized Android On-Device `SpeechRecognizer` first in default `Auto` mode whenever an Android offline pack is available (providing high-accuracy default English recognition), keeping TinyASR (`whisper.cpp` JNI + Silero VAD) available via Settings and as automatic offline fallback when Android lacks a pack.
