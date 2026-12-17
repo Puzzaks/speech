@@ -1,5 +1,9 @@
 # Changelog
 
+## Update 1.0.3 `BUGFIX`
+#### Fixes
+- Prioritized Android On-Device `SpeechRecognizer` first in default `Auto` mode whenever an Android offline pack is available (providing high-accuracy default English recognition), keeping TinyASR (`whisper.cpp` JNI + Silero VAD) available via Settings and as automatic offline fallback when Android lacks a pack.
+
 ## Update 1.0.2 `BUGFIX`
 #### Fixes
 - Fixed Silero VAD v5 16 kHz inference in `TinyAsrEngine` by prepending the required 64-sample context window (`[1, 576]`), tuned VAD speech thresholds for Pixel `VOICE_RECOGNITION` audio levels, and added a 10-second rolling capture buffer so manual Stop always transcribes spoken audio even if VAD has not triggered yet.
