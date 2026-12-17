@@ -27,6 +27,7 @@ class SpeechEngine with ChangeNotifier {
   static const String _prefVad = 'speech_vad_sensitivity';
   static const String _prefTtsRate = 'speech_tts_rate';
   static const String _prefTtsPitch = 'speech_tts_pitch';
+  static const String _prefSttBackend = 'speech_stt_backend';
 
   final SpeechNativeGateway _native;
   late final AnalyticsService logger;
@@ -525,6 +526,7 @@ class SpeechEngine with ChangeNotifier {
     vadSensitivity = prefs.getString(_prefVad) ?? 'balanced';
     ttsRate = (prefs.getDouble(_prefTtsRate) ?? 1.0).clamp(0.5, 2.0);
     ttsPitch = (prefs.getDouble(_prefTtsPitch) ?? 1.0).clamp(0.6, 1.6);
+    sttBackendMode = prefs.getString(_prefSttBackend) ?? 'auto';
   }
 
   void _registerMeshTools() {
@@ -670,6 +672,7 @@ class SpeechEngine with ChangeNotifier {
   void setSttBackendMode(String mode) {
     if (sttBackendMode == mode) return;
     sttBackendMode = mode;
+    unawaited(_prefs?.setString(_prefSttBackend, mode));
     notifyListeners();
   }
 
@@ -692,6 +695,7 @@ class SpeechEngine with ChangeNotifier {
     final String backend = switch (sttBackendMode) {
       'online' => 'auto',
       'tiny_asr' => 'tiny_asr',
+      'auto' => isUsingTinyAsr ? 'tiny_asr' : 'auto',
       _ => sttBackendMode,
     };
     final bool preferOffline = switch (sttBackendMode) {

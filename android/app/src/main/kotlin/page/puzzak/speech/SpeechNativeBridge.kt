@@ -700,8 +700,12 @@ class SpeechNativeBridge(
             else -> {
                 val order = LinkedHashSet<RecognizerBackend>(4)
                 if (preferOffline) {
-                    val androidOfflineMissing = SpeechCoreManager.cachedInstalledOfflineTags.isNotEmpty() &&
-                        !SpeechCoreManager.isLocaleInstalledOffline(locale)
+                    val androidOfflineMissing = nullableLocale == null ||
+                        (SpeechCoreManager.cachedInstalledOfflineTags.isNotEmpty() &&
+                            !SpeechCoreManager.isLocaleInstalledOffline(locale))
+                    if (hasTinyAsr && androidOfflineMissing) {
+                        order.add(RecognizerBackend.TINY_ASR)
+                    }
                     if (hasOnDevice && !androidOfflineMissing) {
                         order.add(RecognizerBackend.ON_DEVICE)
                     }

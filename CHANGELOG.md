@@ -1,5 +1,10 @@
 # Changelog
 
+## Update 1.0.1 `BUGFIX`
+#### Fixes
+- Routed `auto` STT mode directly to `tiny_asr` whenever `isUsingTinyAsr` is active (and prioritized TinyASR over Android On-Device in `SpeechNativeBridge` when Android lacks an offline pack or locale is `auto`), eliminating the unnecessary Android SpeechRecognizer double-beep and fallback delay.
+- Persisted `sttBackendMode` (`speech_stt_backend`) in `SharedPreferences` across app restarts.
+
 ## Update 1.0.0 `RELEASE`
 #### Changes
 - **TinyASR Native Engine (`whisper.cpp` JNI + Silero VAD)**: Added fully offline on-device speech-to-text powered by native `whisper.cpp` JNI bindings, quantized Whisper Tiny packs (`ggml-tiny.en-q5_1`, `ggml-tiny-q5_1`), 16 kHz `AudioRecord` PCM capture, and `silero_vad.onnx` voice activity detection with adaptive RMS fallback.
