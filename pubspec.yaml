@@ -1,0 +1,34 @@
+name: speech
+description: "Offline Speech Services for PAIOS and M3x apps — STT, TTS, and TinyASR"
+publish_to: 'none'
+
+version: 1.0.0+26121701
+repository: https://github.com/Puzzaks/speech
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  m3x: ^0.0.7
+  provider: ^6.0.5
+  shared_preferences: ^2.5.3
+  http: ^1.2.2
+  dynamic_color: ^1.8.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - pubspec.yaml
+    - CHANGELOG.md
+    - assets/translations/languages.json
+    - assets/translations/en.json
+    - assets/translations/uk.json
+    - assets/mesh_tools.json
