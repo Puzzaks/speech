@@ -2,7 +2,7 @@ name: speech
 description: "Offline Speech Services for PAIOS and M3x apps — STT, TTS, and TinyASR"
 publish_to: 'none'
 
-version: 1.0.1+26121702
+version: 1.0.2+26121703
 repository: https://github.com/Puzzaks/speech
 
 environment:

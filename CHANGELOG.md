@@ -1,5 +1,11 @@
 # Changelog
 
+## Update 1.0.2 `BUGFIX`
+#### Fixes
+- Fixed Silero VAD v5 16 kHz inference in `TinyAsrEngine` by prepending the required 64-sample context window (`[1, 576]`), tuned VAD speech thresholds for Pixel `VOICE_RECOGNITION` audio levels, and added a 10-second rolling capture buffer so manual Stop always transcribes spoken audio even if VAD has not triggered yet.
+- Updated `TinyAsrEngine.resolveModelFile` so `auto` locale prefers the multilingual `ggml-tiny-q5_1.bin` model (enabling automatic English/Ukrainian language detection) instead of locking to the English-only `ggml-tiny.en-q5_1.bin` pack.
+- Surfaced the live native runtime engine string (e.g., `whisper.cpp (ggml-tiny-q5_1.bin, Silero VAD)`) on the STT banner and added `TinyAsrEngine` logcat diagnostics.
+
 ## Update 1.0.1 `BUGFIX`
 #### Fixes
 - Routed `auto` STT mode directly to `tiny_asr` whenever `isUsingTinyAsr` is active (and prioritized TinyASR over Android On-Device in `SpeechNativeBridge` when Android lacks an offline pack or locale is `auto`), eliminating the unnecessary Android SpeechRecognizer double-beep and fallback delay.

@@ -54,6 +54,7 @@ class SpeechEngine with ChangeNotifier {
   double micRmsDb = -2.0;
   String? lastError;
   String sttBackendMode = 'auto';
+  String? lastActiveEngineInfo;
   final List<String> sttTraceLog = <String>[];
 
   String paiosReply = '';
@@ -863,6 +864,10 @@ class SpeechEngine with ChangeNotifier {
         isTranscribing = false;
         _receivedFinalForSession = false;
         lastError = null;
+        final runtimeEngine = (event['engine'] ?? '').toString().trim();
+        if (runtimeEngine.isNotEmpty) {
+          lastActiveEngineInfo = runtimeEngine;
+        }
         notifyListeners();
         return;
       case 'speech_start':

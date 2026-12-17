@@ -343,7 +343,9 @@ class SttPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      engine.activeSttEngineDetails,
+                      engine.lastActiveEngineInfo != null
+                          ? '${engine.activeSttEngineDetails} · ${engine.lastActiveEngineInfo}'
+                          : engine.activeSttEngineDetails,
                       style: textTheme.bodySmall?.copyWith(
                         color: isOfflineEngine
                             ? scheme.onPrimaryContainer.withValues(alpha: 0.85)

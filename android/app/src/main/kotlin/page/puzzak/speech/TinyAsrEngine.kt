@@ -71,7 +71,8 @@ object TinyAsrEngine {
 
     private const val SAMPLE_RATE = 16_000
     private const val FRAME_SAMPLES = 512 // 32 ms at 16 kHz
-    private const val PRE_ROLL_FRAMES = 10 // ~320 ms pre-roll
+    private const val PRE_ROLL_FRAMES = 10 // ~320 ms pre-roll for VAD trigger
+    private const val MANUAL_STOP_MAX_FRAMES = 312 // ~10 s fallback buffer if user taps Stop before VAD triggers
     private const val MAX_UTTERANCE_SAMPLES = SAMPLE_RATE * 30 // 30 seconds
     private const val MIN_UTTERANCE_SAMPLES = 1_600 // 100 ms
     private const val MIN_PARTIAL_SAMPLES = 8_000 // 500 ms
@@ -130,15 +131,21 @@ object TinyAsrEngine {
         val tinyEn = File(modelsDir, MODEL_TINY_EN)
         val tinyMulti = File(modelsDir, MODEL_TINY_MULTI)
 
-        val isEnglishOrAuto = baseLang.isNullOrEmpty() || baseLang == "auto" || baseLang == "en"
-        return if (isEnglishOrAuto) {
-            when {
+        return when {
+            baseLang == "en" -> when {
                 isValidFile(tinyEn, MIN_MODEL_BYTES) -> tinyEn
                 isValidFile(tinyMulti, MIN_MODEL_BYTES) -> tinyMulti
                 else -> null
             }
-        } else {
-            if (isValidFile(tinyMulti, MIN_MODEL_BYTES)) tinyMulti else null
+            baseLang.isNullOrEmpty() || baseLang == "auto" -> when {
+                // Auto mode: prefer multilingual model so both English and Ukrainian (and others) auto-detect.
+                isValidFile(tinyMulti, MIN_MODEL_BYTES) -> tinyMulti
+                isValidFile(tinyEn, MIN_MODEL_BYTES) -> tinyEn
+                else -> null
+            }
+            else -> {
+                if (isValidFile(tinyMulti, MIN_MODEL_BYTES)) tinyMulti else null
+            }
         }
     }
 
@@ -357,12 +364,14 @@ object TinyAsrEngine {
 
             val vadLabel = if (sileroVad != null) "Silero VAD" else "RMS VAD"
             val engineInfo = "whisper.cpp (${modelFile.name}, $vadLabel)"
+            Log.i(TAG, "Session #$sessionId ready: $engineInfo, lang=${language ?: "auto"}")
             if (isSessionActive(sessionId)) {
                 postToMain { listener.onReady(engineInfo) }
             }
 
             val shortFrame = ShortArray(FRAME_SAMPLES)
             val preRoll = ArrayDeque<FloatArray>(PRE_ROLL_FRAMES + 1)
+            val manualStopBuffer = ArrayDeque<FloatArray>(MANUAL_STOP_MAX_FRAMES + 1)
             val utterance = FloatAccumulator(SAMPLE_RATE * 5)
 
             val sessionStartMs = System.currentTimeMillis()
@@ -421,11 +430,17 @@ object TinyAsrEngine {
                     while (preRoll.size > PRE_ROLL_FRAMES) {
                         preRoll.removeFirst()
                     }
+                    manualStopBuffer.addLast(floatFrame)
+                    while (manualStopBuffer.size > MANUAL_STOP_MAX_FRAMES) {
+                        manualStopBuffer.removeFirst()
+                    }
 
                     if (consecutiveSpeechFrames >= 2) {
                         speechStarted = true
                         lastSpeechMs = now
                         lastPartialMs = now
+                        manualStopBuffer.clear()
+                        Log.i(TAG, "Session #$sessionId speech_start (rms=${String.format(Locale.US, "%.4f", rms)}, noise=${String.format(Locale.US, "%.4f", noiseFloor)})")
                         while (preRoll.isNotEmpty()) {
                             utterance.append(preRoll.removeFirst())
                         }
@@ -490,14 +505,15 @@ object TinyAsrEngine {
 
             postToMain { listener.onEndOfSpeech() }
 
-            if (!speechStarted && preRoll.isNotEmpty()) {
-                // User manually stopped listening before VAD triggered; still try transcribing pre-roll.
-                while (preRoll.isNotEmpty()) {
-                    utterance.append(preRoll.removeFirst())
+            if (!speechStarted && manualStopBuffer.isNotEmpty()) {
+                // User manually stopped listening before VAD triggered; transcribe captured audio.
+                while (manualStopBuffer.isNotEmpty()) {
+                    utterance.append(manualStopBuffer.removeFirst())
                 }
             }
 
             val finalSamples = utterance.toFloatArray()
+            Log.i(TAG, "Session #$sessionId end_of_speech: ${finalSamples.size} samples (${finalSamples.size * 1000 / SAMPLE_RATE}ms), speechStarted=$speechStarted")
             scheduleFinalTranscription(
                 sessionId = sessionId,
                 samples = finalSamples,
@@ -536,7 +552,10 @@ object TinyAsrEngine {
                 if (!isSessionActive(sessionId) || stopRequested.get()) {
                     return@execute
                 }
+                val t0 = System.currentTimeMillis()
                 val text = transcribeLocked(samples, language)
+                val elapsed = System.currentTimeMillis() - t0
+                Log.i(TAG, "Session #$sessionId final decode in ${elapsed}ms: len=${text.length}")
                 if (text.isNotEmpty() && isSessionActive(sessionId) && !stopRequested.get()) {
                     postToMain { listener.onPartialResult(text) }
                 }
@@ -571,7 +590,10 @@ object TinyAsrEngine {
                     return@execute
                 }
 
+                val t0 = System.currentTimeMillis()
                 val text = transcribeLocked(samples, language)
+                val elapsed = System.currentTimeMillis() - t0
+                Log.i(TAG, "Session #$sessionId final decode in ${elapsed}ms: len=${text.length}")
                 if (!isSessionActive(sessionId)) {
                     return@execute
                 }
@@ -660,18 +682,18 @@ object TinyAsrEngine {
     private fun resolveVadConfig(vadSensitivity: String): VadConfig {
         return when (vadSensitivity.trim().lowercase(Locale.US)) {
             "low" -> VadConfig(
-                sileroThreshold = 0.40f,
-                rmsThreshold = 0.015f,
+                sileroThreshold = 0.25f,
+                rmsThreshold = 0.008f,
                 endSilenceMs = 1_500L,
             )
             "high" -> VadConfig(
-                sileroThreshold = 0.58f,
-                rmsThreshold = 0.028f,
+                sileroThreshold = 0.45f,
+                rmsThreshold = 0.018f,
                 endSilenceMs = 550L,
             )
             else -> VadConfig(
-                sileroThreshold = 0.50f,
-                rmsThreshold = 0.020f,
+                sileroThreshold = 0.35f,
+                rmsThreshold = 0.012f,
                 endSilenceMs = 900L,
             )
         }
@@ -758,6 +780,8 @@ object TinyAsrEngine {
         private val srIsScalar: Boolean,
     ) : AutoCloseable {
         private var state = FloatArray(2 * 1 * 128)
+        private val context = FloatArray(64) // Silero VAD v5 16 kHz requires 64 context samples
+        private val inputWithContext = FloatArray(64 + FRAME_SAMPLES)
         private var failed = false
 
         fun detect(frame512: FloatArray): Float? {
@@ -767,10 +791,14 @@ object TinyAsrEngine {
             var srTensor: OnnxTensor? = null
             var result: OrtSession.Result? = null
             return try {
+                System.arraycopy(context, 0, inputWithContext, 0, 64)
+                System.arraycopy(frame512, 0, inputWithContext, 64, FRAME_SAMPLES)
+                System.arraycopy(frame512, FRAME_SAMPLES - 64, context, 0, 64)
+
                 inputTensor = OnnxTensor.createTensor(
                     env,
-                    FloatBuffer.wrap(frame512),
-                    longArrayOf(1, FRAME_SAMPLES.toLong()),
+                    FloatBuffer.wrap(inputWithContext),
+                    longArrayOf(1, inputWithContext.size.toLong()),
                 )
                 stateTensor = OnnxTensor.createTensor(
                     env,
