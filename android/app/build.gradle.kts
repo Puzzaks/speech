@@ -52,7 +52,9 @@ android {
     signingConfigs {
         if (hasReleaseKeystore) {
             create("release") {
-                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                val rawStoreFile = keystoreProperties.getProperty("storeFile")
+                val appRelative = file(rawStoreFile)
+                storeFile = if (appRelative.isFile) appRelative else rootProject.file(rawStoreFile)
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
