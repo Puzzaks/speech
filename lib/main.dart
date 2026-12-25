@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
 import 'package:m3x/m3x.dart';
+import 'package:m3x_geofence/m3x_geofence.dart';
 import 'package:provider/provider.dart';
 
 import 'pages/settings_page.dart';
 import 'pages/stt_page.dart';
 import 'pages/tts_page.dart';
+import 'services/runtime_policy.dart';
 import 'speech_engine.dart';
 
 void main() {
@@ -84,33 +86,37 @@ class _SpeechAppState extends State<SpeechApp> with WidgetsBindingObserver {
             appStarted: engine.appStarted,
             child: !engine.appStarted
                 ? const SizedBox.shrink()
-                : AdaptiveNavScaffold(
-                    selectedIndex: _selectedTab,
-                    onDestinationSelected: (idx) {
-                      setState(() {
-                        _selectedTab = idx;
-                      });
-                    },
-                    destinations: [
-                      AdaptiveNavDestination(
-                        icon: Icons.mic_none_rounded,
-                        selectedIcon: Icons.mic_rounded,
-                        label: engine.dict.value('tab_stt'),
+                : M3xGeofenceGuard(
+                    enabled: engine.appStarted,
+                    config: buildRuntimeGeofenceConfig(engine),
+                    child: AdaptiveNavScaffold(
+                      selectedIndex: _selectedTab,
+                      onDestinationSelected: (idx) {
+                        setState(() {
+                          _selectedTab = idx;
+                        });
+                      },
+                      destinations: [
+                        AdaptiveNavDestination(
+                          icon: Icons.mic_none_rounded,
+                          selectedIcon: Icons.mic_rounded,
+                          label: engine.dict.value('tab_stt'),
+                        ),
+                        AdaptiveNavDestination(
+                          icon: Icons.record_voice_over_outlined,
+                          selectedIcon: Icons.record_voice_over_rounded,
+                          label: engine.dict.value('tab_tts'),
+                        ),
+                        AdaptiveNavDestination(
+                          icon: Icons.settings_outlined,
+                          selectedIcon: Icons.settings_rounded,
+                          label: engine.dict.value('tab_settings'),
+                        ),
+                      ],
+                      body: IndexedStack(
+                        index: _selectedTab,
+                        children: _pages,
                       ),
-                      AdaptiveNavDestination(
-                        icon: Icons.record_voice_over_outlined,
-                        selectedIcon: Icons.record_voice_over_rounded,
-                        label: engine.dict.value('tab_tts'),
-                      ),
-                      AdaptiveNavDestination(
-                        icon: Icons.settings_outlined,
-                        selectedIcon: Icons.settings_rounded,
-                        label: engine.dict.value('tab_settings'),
-                      ),
-                    ],
-                    body: IndexedStack(
-                      index: _selectedTab,
-                      children: _pages,
                     ),
                   ),
           ),

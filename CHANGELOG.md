@@ -1,5 +1,9 @@
 # Changelog
 
+## Update 1.1.0 `FEATURE`
+#### Changes
+- Integrated `m3x_geofence` runtime regional policy guard (`M3xGeofenceGuard` with `strictLocaleCountry: true`, `RU` blocklist, UA-themed blocked screen, and `geofence_blocked` logging) alongside `en`/`uk` `geofence_blocked_*` localizations and `url_launcher`.
+
 ## Update 1.0.4 `BUGFIX`
 #### Fixes
 - Upgraded `com.microsoft.onnxruntime:onnxruntime-android` to `1.22.0` so `libonnxruntime4j_jni.so` (alongside all other native `.so` binaries) is 16 KB ELF page-aligned for Google Play 16 KB memory page size compliance.

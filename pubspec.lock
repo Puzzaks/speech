@@ -272,6 +272,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.0.4"
+  m3x_geofence:
+    dependency: "direct main"
+    description:
+      name: m3x_geofence
+      sha256: ba8e1837fa17c6786349ec910a55e3d6fbda793c84f194bdd3b3fba36be3a87b
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0"
   m3x_gh:
     dependency: transitive
     description:
@@ -574,7 +582,7 @@ packages:
     source: hosted
     version: "1.4.0"
   url_launcher:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: url_launcher
       sha256: e8cc955c97e06df9879140a1fe301f3d493f01b7c62dec7f46834be31d7e9fda

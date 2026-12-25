@@ -119,5 +119,8 @@
   "settings_vad_high": "Висока (швидка — 0.55с)",
   "settings_vad_subtitle": "Керує визначенням паузи в кінці фрази для TinyASR",
   "settings_paios_not_installed": "PAIOS не встановлено на цьому пристрої",
-  "settings_diagnostics_trace": "Трасування сеансу STT"
+  "settings_diagnostics_trace": "Трасування сеансу STT",
+  "geofence_blocked_title": "Застосунок недоступний",
+  "geofence_blocked_message": "Speech не працюватиме у вашому регіоні (ERR_SPEECH_451).",
+  "geofence_blocked_learn_more": "Дізнатися більше"
 }

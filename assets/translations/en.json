@@ -119,5 +119,8 @@
   "settings_vad_high": "High (Snappy — 0.55s)",
   "settings_vad_subtitle": "Controls TinyASR end-of-turn silence detection",
   "settings_paios_not_installed": "PAIOS is not installed on this device",
-  "settings_diagnostics_trace": "STT Session Trace"
+  "settings_diagnostics_trace": "STT Session Trace",
+  "geofence_blocked_title": "Application is unavailable",
+  "geofence_blocked_message": "Speech is not available in your region (ERR_SPEECH_451).",
+  "geofence_blocked_learn_more": "Learn more"
 }
